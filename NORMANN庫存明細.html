@@ -189,7 +189,7 @@ footer{margin-top:26px;text-align:center;color:#9aa0a6;font-size:11.5px;line-hei
  <div class="stats" id="stats"></div>
  <div class="note">
   <div class="snap">本表為快照,不是即時庫存。現貨數字停在上方的資料截止日,之後倉庫的進出不會反映在這裡。向客人承諾現貨或交期前,請先向新店倉確認。</div>
-  追加訂購是第一批之後再跟原廠訂的數量,後面三欄是這些貨現在到哪裡:已驗收是已經入庫,待驗收是貨到新店倉了但還沒驗收,在途是還沒到。<br>
+  新店現貨是已經驗收入庫、可以出貨的數量。待驗收是貨到新店倉了但還沒驗收,在途是還沒到,兩個都還不能當現貨賣。<br>
   還能接預購是扣掉別的客人已經預購走的,還能再收幾件預購單。它跟待驗收、在途是同一批貨,請勿相加。<br>
   仁愛、內湖兩欄是門市現有展品數。2026/08/24 起門市現場賣出會自動扣該店展品,不再扣到新店倉。
   <div class="eta" id="etaNote"></div>
@@ -215,7 +215,7 @@ footer{margin-top:26px;text-align:center;color:#9aa0a6;font-size:11.5px;line-hei
     <th style="width:60px">圖片</th><th style="width:92px">分類</th><th style="width:96px">型號</th>
     <th class="l">品名與規格</th>
     <th style="width:54px">仁愛</th><th style="width:54px">內湖</th>
-    <th style="width:70px">新店現貨</th><th style="width:70px">追加訂購</th><th style="width:58px">已驗收</th>
+    <th style="width:70px">新店現貨</th>
     <th style="width:58px">待驗收</th><th style="width:52px">在途</th><th style="width:82px">還能接預購</th>
     <th style="width:76px">歐元價</th><th style="width:92px">定價 NT$</th>
    </tr></thead>
@@ -330,7 +330,6 @@ function row(i){
  const nm=(i.d?'<span class="tag">停產</span>':'')+'<span class="nm">'+esc(i.n)+'</span>'
    +(i.s.length?'<div class="sp">'+esc(i.s.join('　'))+'</div>':'')
    +(i.t.length?'<div class="tn">'+esc(i.t.join(' / '))+'</div>':'');
- const add=(i.b3||0)+(i.b4||0)+(i.b5||0), got=Math.max(0,add-(i.wt||0)-(i.rd||0));
  return '<tr class="item" data-k="'+k+'">'
   +'<td class="cimg">'+img+'</td>'
   +'<td data-k="分類">'+esc(i.c)+'</td>'
@@ -339,8 +338,6 @@ function row(i){
   +'<td class="cnum" data-k="仁愛">'+cell(i.ra)+'</td>'
   +'<td class="cnum" data-k="內湖">'+cell(i.nh)+'</td>'
   +'<td class="cnum" data-k="新店現貨">'+cell(i.st,'pos')+'</td>'
-  +'<td class="cnum" data-k="追加訂購">'+cell(add)+'</td>'
-  +'<td class="cnum" data-k="已驗收">'+cell(got)+'</td>'
   +'<td class="cnum" data-k="待驗收">'+cell(i.wt||0)+'</td>'
   +'<td class="cnum" data-k="在途">'+cell(i.rd||0)+'</td>'
   +'<td class="cnum" data-k="還能接預購">'+cell(i.pre,'pre')+'</td>'
