@@ -531,7 +531,7 @@ function quoteView(){
   return `<h1>估價單</h1>${cart.length?`<div class="q">${cart.map((i,n)=>`<article><div class="qi">${i.cfg?draw(i.cfg).svg:imgTag(i.img,i.name)}</div><div class="qt"><b>${esc(i.name)}</b><small>${esc(i.size).replace(/\n/,'，')}${i.size?' cm':''}</small><p>${esc(i.spec).replace(/\n/g,'<br>')}</p>${i.cfg?`<p><b class="lb">預估交期</b>　${lead(i.cfg)}</p><p class="askq">須請門市確認：${ask(i.cfg).join('；')}</p>`:''}</div>
    <div class="qp"><label>數量<input type="number" min="1" step="1" data-qty="${n}" value="${i.qty}"></label>${no(i)?`<b>${ASK}</b>`:`<b>${nt(itemSale(i))}</b><p>定價 ${nt(itemList(i))}</p>`}</div>
    <div class="qa">${i.cfg?`<button class="mini" data-edit="${n}">修改</button><button class="mini" data-copy="${n}">複製</button>`:''}<button class="mini del" data-del="${n}">拿掉</button></div></article>`).join('')}</div>
-  <div class="total">合計 <b id="tot">${nt(T)}</b><small>含稅</small>${cart.some(no)?`<p class="hint">不含「${ASK}」的品項</p>`:''}<p class="hint">${REF}，${till()} 前參考</p></div>`:`<div class="empty"><p>還沒有東西，先去選桌子。</p><button class="go" data-goto="pick">選桌子</button></div>`}
+  <div class="total">合計 ${cart.every(no)?`<b id="tot">${ASK}</b>`:`<b id="tot">${nt(T)}</b><small>含稅</small>`}${cart.some(no)&&!cart.every(no)?`<p class="hint">不含「${ASK}」的品項</p>`:''}<p class="hint">${REF}，${till()} 前參考</p></div>`:`<div class="empty"><p>還沒有東西，先去選桌子。</p><button class="go" data-goto="pick">選桌子</button></div>`}
   <section class="cust"><h2>客戶資料</h2><div class="form">${f('name','客戶名稱')}${f('tel','電話')}</div></section>
   <div class="outs"><button class="go" data-x="cust" ${cart.length?'':'disabled'}>下載估價單 Excel</button></div>`;
 }
@@ -584,7 +584,7 @@ async function xlsCust(){
     if(!cust.eta){const b=lead(i.cfg);put('B'+r,'',{bd:1});put('C'+r,'',{bd:1});put('D'+r,'預估交期',{bd:1,b:1,s:10.5});ws.mergeCells(`E${r}:J${r}`);put('E'+r,b,{bd:1,s:10.5});ws.getRow(r).height=Math.ceil(wide(b)/88)*16+8;r++}
     if(i.cfg&&ask(i.cfg).length){const q=ask(i.cfg),b=q.map((a,k)=>k+1+'. '+a).join('\n');ws.getRow(r).height=q.reduce((h,a)=>h+Math.ceil((wide(a)+3)/88)*16,8);put('B'+r,'',{bd:1});put('C'+r,'',{bd:1});put('D'+r,'須請門市確認',{bd:1,b:1,s:10.5,c:'FFC00000'});ws.mergeCells(`E${r}:J${r}`);put('E'+r,b,{bd:1,s:10.5,c:'FFC00000'});r++}
   }
-  ws.mergeCells(`B${r}:I${r}`);put('B'+r,cart.some(no)?'合計（含稅，不含「'+ASK+'」的品項）':'合計（含稅）',{b:1,h:'right',bd:1,f:'FFFFF2B3'});put('J'+r,{formula:`SUM(J8:J${r-1})`,result:cart.reduce((a,i)=>a+i.qty*itemSale(i),0)},{b:1,h:'right',n:'#,##0',bd:1,f:'FFFFF2B3',s:12});ws.getRow(r).height=26;r++;
+  ws.mergeCells(`B${r}:I${r}`);put('B'+r,cart.every(no)?'合計':cart.some(no)?'合計（含稅，不含「'+ASK+'」的品項）':'合計（含稅）',{b:1,h:'right',bd:1,f:'FFFFF2B3'});put('J'+r,cart.every(no)?ASK:{formula:`SUM(J8:J${r-1})`,result:cart.reduce((a,i)=>a+i.qty*itemSale(i),0)},{b:1,h:'right',n:'#,##0',bd:1,f:'FFFFF2B3',s:12});ws.getRow(r).height=26;r++;
   ws.mergeCells(`B${r}:J${r}`);put('B'+r,'價格皆含 5% 營業稅，運費和安裝另計。圖片為示意，顏色以實體色卡為準。',{s:10});ws.getRow(r).height=20;r++;
   ws.mergeCells(`B${r}:J${r}`);put('B'+r,NOTE,{s:10,b:1,c:'FFC00000'});ws.getRow(r).height=34;r+=2;
   const sayRow=r;ws.mergeCells(`B${r}:J${r}`);put('B'+r,'說明',{s:12,b:1});r++;
@@ -598,7 +598,7 @@ async function xlsCust(){
   else{ws.pageSetup.fitToPage=false;ws.pageSetup.scale=64;const cap=1150,h=i=>ws.getRow(i).height||16;let y=0;for(let i=1;i<sayRow;i++){const k=at.indexOf(i);if(k>0){let z=0;for(let j=i;j<(at[k+1]||sayRow-3);j++) z+=h(j);if(y+z>cap&&z<cap-36){ws.getRow(i-1).addPageBreak();y=36}}if(y+h(i)>cap) y=36;y+=h(i)}let tail=0;for(let i=sayRow;i<=r;i++) tail+=h(i);if(y+tail>cap){ws.getRow(sayRow-1).addPageBreak()}}
   return [wb,`估價單_${(cust.name||'HermanMiller升降桌').replace(/[\\/:*?"<>|]/g,'')}_${D.join('')}.xlsx`];
 }
-async function save([wb,name]){const b=new Blob([await wb.xlsx.writeBuffer()],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3);toast('已下載 '+name)}
+async function save([wb,name]){const b=new Blob([await wb.xlsx.writeBuffer()],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e5);toast('已下載 '+name)}
 let tt;const toast=s=>{const e=$('#toast');e.textContent=s;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,3200)};
 const makeItem=c=>{const ls=build(c);return {cfg:JSON.parse(JSON.stringify(c)),name:'Herman Miller '+TYPES.find(t=>t.id===c.t).name,size:sizeText(c),spec:spec(c),lines:ls,v:sumOf(ls),qty:1,over:null}};
 
