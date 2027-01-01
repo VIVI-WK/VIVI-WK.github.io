@@ -572,8 +572,9 @@ async function xlsCust(){
   ws.mergeCells('C7:F7');[['B','項次'],['C','品名與規格'],['G','數量'],['H','定價\n（含稅）'],['I','售價\n（含稅）'],['J','小計\n（含稅）']].forEach(([a,h])=>put(a+'7',h,{b:1,h:'center',f:'FFE7E6E6',bd:1}));ws.getRow(7).height=36;
   let r=8;const at=[];
   for(const [n,i] of cart.entries()){
-    at.push(r);ws.mergeCells(`C${r}:F${r}`);ws.getRow(r).height=32;
-    put('B'+r,n+1,{h:'center',bd:1,b:1});put('C'+r,i.name,{b:1,bd:1,s:13});put('G'+r,i.qty,{h:'center',bd:1});
+    at.push(r);ws.mergeCells(`C${r}:F${r}`);ws.getRow(r).height=42;
+    put('B'+r,n+1,{h:'center',bd:1,b:1});put('C'+r,{formula:`"${i.name.replace(/"/g,'""')}"&CHAR(10)&"售價 NT$ "&TEXT(I${r},"#,##0")`,result:i.name+'\n售價 '+nt(itemSale(i))},{b:1,bd:1,s:13}); 
+    put('G'+r,i.qty,{h:'center',bd:1});
     put('H'+r,itemList(i),{h:'right',n:'#,##0',bd:1});put('I'+r,itemSale(i),{h:'right',n:'#,##0',bd:1,b:1});put('J'+r,{formula:`G${r}*I${r}`,result:i.qty*itemSale(i)},{h:'right',n:'#,##0',bd:1});r++;
     if(i.cfg){ws.mergeCells(`B${r}:J${r}`);put('B'+r,'',{bd:1});ws.getRow(r).height=168;await trio(wb,ws,i.cfg,r,2,10);r++;ws.mergeCells(`B${r}:J${r}`);put('B'+r,CAP,{s:9.5,h:'center',bd:1});ws.getRow(r).height=17;r++}
     for(const [a,b,...g] of i.cfg?detail(i.cfg):[['零件',(i.spec||'').replace(/\n/g,'，')||i.name,i.img]]){
@@ -585,6 +586,7 @@ async function xlsCust(){
     if(!cust.eta){const b=lead(i.cfg);put('B'+r,'',{bd:1});put('C'+r,'',{bd:1});put('D'+r,'預估交期',{bd:1,b:1,s:10.5});ws.mergeCells(`E${r}:J${r}`);put('E'+r,b,{bd:1,s:10.5});ws.getRow(r).height=Math.ceil(wide(b)/88)*16+8;r++}
     if(i.cfg&&askC(i.cfg).length){const q=askC(i.cfg),b=q.map((a,k)=>k+1+'. '+a).join('\n');ws.getRow(r).height=q.reduce((h,a)=>h+Math.ceil((wide(a)+3)/88)*16,8);put('B'+r,'',{bd:1});put('C'+r,'',{bd:1});put('D'+r,'須請門市確認',{bd:1,b:1,s:10.5,c:'FFC00000'});ws.mergeCells(`E${r}:J${r}`);put('E'+r,b,{bd:1,s:10.5,c:'FFC00000'});r++}
   }
+  ws.mergeCells('B6:J6');put('B6',{formula:`"合計（含稅） NT$ "&TEXT(J${r},"#,##0")`,result:'合計（含稅） '+nt(cart.reduce((a,i)=>a+i.qty*itemSale(i),0))},{s:15,b:1});ws.getRow(6).height=28;
   ws.mergeCells(`B${r}:I${r}`);put('B'+r,'合計（含稅）',{b:1,h:'right',bd:1,f:'FFFFF2B3'});put('J'+r,{formula:`SUM(J8:J${r-1})`,result:cart.reduce((a,i)=>a+i.qty*itemSale(i),0)},{b:1,h:'right',n:'#,##0',bd:1,f:'FFFFF2B3',s:12});ws.getRow(r).height=26;r++;
   ws.mergeCells(`B${r}:J${r}`);put('B'+r,'價格皆含 5% 營業稅，運費和安裝另計。圖片為示意，顏色以實體色卡為準。',{s:10});ws.getRow(r).height=20;r++;
   ws.mergeCells(`B${r}:J${r}`);put('B'+r,NOTE,{s:10,b:1,c:'FFC00000'});ws.getRow(r).height=34;r+=2;
